@@ -28,6 +28,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 SOURCES += \
     client.cpp \
     DES.cpp \
+    graphcycle.cpp \
     loginwindow.cpp \
     main.cpp \
     mainwindow.cpp \
@@ -51,6 +52,7 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 HEADERS += \
     DES.h \
     client.h \
+    graphcycle.h \
     loginwindow.h \
     mainwindow.h \
     md5.h \

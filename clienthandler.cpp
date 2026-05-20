@@ -3,6 +3,7 @@
 #include <QDebug>
 #include "md5.h"
 #include "DES.h"
+#include "graphcycle.h"
 #include <QRegularExpression>
 
 int ClientHandler::s_nextId = 0;
@@ -232,9 +233,20 @@ void ClientHandler::handleSecant(const QStringList &parts)
     sendResponse("SECANT result: not implemented yet.");
 }
 
-void ClientHandler::handleGraphCycle(const QStringList &parts)
-{
-    sendResponse("GRAPH_CYCLE result: not implemented yet.");
+void ClientHandler::handleGraphCycle(const QStringList &parts) {
+    if (parts.size() < 2) {
+        sendResponse("Usage: GRAPH_CYCLE <edges>");
+        return;
+    }
+
+    // собираем обратно строку с графом
+    QString graphData = parts.mid(1).join("");
+
+    // вызываем наш созданный класс
+    QString result = GraphCycle::check(graphData);
+
+    // отправляем ответ клиенту
+    sendResponse("GRAPH_CYCLE result: " + result);
 }
 
 void ClientHandler::sendResponse(const QString &msg)

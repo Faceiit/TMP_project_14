@@ -1,5 +1,6 @@
 debug/client.o
 debug/DES.o
+debug/graphcycle.o
 debug/loginwindow.o
 debug/main.o
 debug/mainwindow.o

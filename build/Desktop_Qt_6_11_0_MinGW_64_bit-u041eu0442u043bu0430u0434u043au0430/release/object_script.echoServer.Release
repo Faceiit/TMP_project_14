@@ -1,5 +1,6 @@
 release/client.o
 release/DES.o
+release/graphcycle.o
 release/loginwindow.o
 release/main.o
 release/mainwindow.o
