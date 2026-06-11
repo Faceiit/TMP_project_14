@@ -4,21 +4,21 @@
 MyTcpServer::MyTcpServer(QObject *parent) : QObject(parent)
 {
     m_tcpServer = new QTcpServer(this);
-
     connect(m_tcpServer, &QTcpServer::newConnection,
             this, &MyTcpServer::onNewConnection);
 
     if (!m_tcpServer->listen(QHostAddress::Any, 33333)) {
-        qDebug() << "server is not started";
+        qDebug().noquote() << "[Server] Failed to start.";
     } else {
-        qDebug() << "server is started";
+        qDebug().noquote() << "[Server] Started on port 33333.";
     }
 }
 
 MyTcpServer::~MyTcpServer()
 {
+    qDebug().noquote() << "[Server] Shutting down.";
+
     m_tcpServer->close();
-    // Все клиенты удалятся автоматически, так как они привязаны к this? Нет, они удаляются сами, но лучше очистить список
     qDeleteAll(m_clients);
     m_clients.clear();
 }
@@ -26,17 +26,28 @@ MyTcpServer::~MyTcpServer()
 void MyTcpServer::onNewConnection()
 {
     while (m_tcpServer->hasPendingConnections()) {
+
         QTcpSocket *socket = m_tcpServer->nextPendingConnection();
-        // Создаём обработчика, передавая ему дескриптор сокета
-        ClientHandler *handler = new ClientHandler(socket->socketDescriptor(), this);
-        // Соединяем сигнал отсоединения со слотом удаления из списка
-        connect(handler, &ClientHandler::disconnected, this, &MyTcpServer::onClientDisconnected);
+        ClientHandler *handler = new ClientHandler(socket, this);
+
+        connect(handler, &ClientHandler::disconnected,
+                this, &MyTcpServer::onClientDisconnected);
+
         m_clients.append(handler);
+
+        qDebug().noquote() << QString("[Server] Active clients: %1")
+                                  .arg(m_clients.size());
     }
 }
 
 void MyTcpServer::onClientDisconnected(ClientHandler *handler)
 {
+    qDebug().noquote() << "[Server] Client disconnected.";
+
     m_clients.removeAll(handler);
-    // Объект handler уже удалит себя сам (deleteLater в onDisconnected)
+
+    qDebug().noquote() << QString("[Server] Active clients: %1")
+                              .arg(m_clients.size());
+
+    // handler уже удалит себя сам
 }

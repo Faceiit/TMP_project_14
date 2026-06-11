@@ -1,9 +1,17 @@
-#include <QCoreApplication>
+#include <QApplication>
 #include "mytcpserver.h"
+#include "loginwindow.h"
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
-    QCoreApplication a(argc, argv);
-    MyTcpServer myserv;
+    QApplication a(argc, argv);
+
+    // Запуск сервера
+    MyTcpServer server;
+
+    // Запуск клиента GUI
+    LoginWindow w;
+    w.show();
+
     return a.exec();
 }
